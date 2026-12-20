@@ -6,12 +6,20 @@ import EventView from '../view/event-view.js';
 import EditEventView from '../view/edit-event-view.js';
 import NewEventView from '../view/new-event-view.js';
 
-const EVENT_COUNT = 3;
-
 export default class TripPresenter {
+  #tripModel;
+
+  constructor({tripModel}) {
+    this.#tripModel = tripModel;
+  }
+
   init() {
     const filtersContainer = document.querySelector('.trip-controls__filters');
     const eventsContainer = document.querySelector('.trip-events');
+
+    const points = this.#tripModel.points;
+    const offers = this.#tripModel.offers;
+    const destinations = this.#tripModel.destinations;
 
     render(new FilterView(), filtersContainer);
     render(new SortView(), eventsContainer);
@@ -21,11 +29,35 @@ export default class TripPresenter {
 
     const eventListElement = eventListComponent.getElement();
 
-    render(new EditEventView(), eventListElement);
-    render(new NewEventView(), eventListElement);
+    // Как и в предыдущем задании, сначала показываем форму редактирования.
+    const pointToEdit = points[1];
 
-    for (let index = 0; index < EVENT_COUNT; index++) {
-      render(new EventView(), eventListElement);
+    if (pointToEdit) {
+      render(new EditEventView({
+        point: pointToEdit,
+        destination: destinations.find(
+          (item) => item.id === pointToEdit.destinationId
+        ),
+        destinations,
+        offers,
+      }), eventListElement);
     }
+
+    render(new NewEventView({
+      point: this.#tripModel.emptyPoint,
+      destination: null,
+      destinations,
+      offers,
+    }), eventListElement);
+
+    points.forEach((point) => {
+      render(new EventView({
+        point,
+        destination: destinations.find(
+          (item) => item.id === point.destinationId
+        ),
+        offers,
+      }), eventListElement);
+    });
   }
 }

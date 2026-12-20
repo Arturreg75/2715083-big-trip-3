@@ -1,4 +1,7 @@
+import TripModel from './model/trip-model.js';
 import TripPresenter from './presenter/trip-presenter.js';
 
-const tripPresenter = new TripPresenter();
+const tripModel = new TripModel();
+const tripPresenter = new TripPresenter({tripModel});
+
 tripPresenter.init();
